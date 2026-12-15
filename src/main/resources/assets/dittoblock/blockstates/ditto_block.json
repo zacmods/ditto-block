@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "fabric:type": "dittoblock:ditto",
+      "base_model": { "model": "dittoblock:block/ditto_block" }
+    }
+  }
+}
