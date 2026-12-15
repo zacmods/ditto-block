@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "dittoblock-test",
+  "version": "1.0.0",
+  "name": "Ditto Block tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["com.dittoblock.test.DittoGameTest"],
+    "fabric-client-gametest": ["com.dittoblock.test.DittoClientGameTest"]
+  },
+  "depends": {
+    "dittoblock": "*"
+  }
+}
