@@ -11,17 +11,6 @@ repositories {
 	// for more information about repositories.
 }
 
-fabricApi {
-	configureTests {
-		// Puts the tests in src/gametest so they never end up in the mod jar.
-		createSourceSet = true
-		modId = "dittoblock-test"
-		enableGameTests = true
-		enableClientGameTests = true
-		eula = true // By setting this to true, you agree to the Minecraft EULA.
-	}
-}
-
 loom {
 	splitEnvironmentSourceSets()
 
@@ -30,6 +19,17 @@ loom {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
+	}
+}
+
+fabricApi {
+	configureTests {
+		// Puts the tests in src/gametest so they never end up in the mod jar.
+		createSourceSet = true
+		modId = "dittoblock-test"
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true // By setting this to true, you agree to the Minecraft EULA.
 	}
 }
 
