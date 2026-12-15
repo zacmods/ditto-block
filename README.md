@@ -4,6 +4,11 @@ A block that turns into whatever you place it against. It stays that way until y
 drops a Ditto Block again. You never get the copied block's drops, so you can't use it to duplicate ores,
 beacons or anything else valuable.
 
+![Ditto Blocks copying the real blocks below them](docs/screenshot.png)
+
+*Bottom row: real blocks. Top row: Ditto Blocks copying them. The plain purple one at the far left is an
+unused Ditto Block. Taken automatically by the client game test.*
+
 ## Getting some
 Crafting table: put 8 junk blocks around a slime ball and you get **8 Ditto Blocks**.
 
@@ -44,6 +49,7 @@ If you place it against something it won't copy, you get a plain Ditto Block.
 
 ## Known limits (version 1)
 - Pistons can't move Ditto Blocks, the same as chests.
+- Copied glass on top of real glass shows the edge between them, which two real glass blocks would hide.
 - Connected-texture mods should work through Fabric's block appearance API, but this hasn't been tested yet.
 
 ## Building
@@ -53,3 +59,7 @@ Requires JDK 25.
 
 The jar ends up in `build/libs/`. Every push also builds on GitHub Actions. Download the jar from the
 run's **ditto-block** artifact.
+
+The `build` job runs the server game tests (copying, sneak-placing, refused blocks, light, drops).
+The `client_game_test` job starts the real game on a virtual screen, takes the screenshot above, and
+pushes it to the `ci-screenshots` branch.
