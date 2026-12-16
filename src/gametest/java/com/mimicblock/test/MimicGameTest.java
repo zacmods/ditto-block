@@ -57,8 +57,8 @@ public class MimicGameTest {
 		BlockPos stone = new BlockPos(3, 1, 3);
 		helper.setBlock(stone, Blocks.STONE);
 
-		BlockPos mimic = placeAgainst(helper, stone, false);
-		BlockState mimic = mimicAt(helper, mimic);
+		BlockPos placed = placeAgainst(helper, stone, false);
+		BlockState mimic = mimicAt(helper, placed);
 		helper.assertTrue(mimic != null && mimic.is(Blocks.STONE), Component.literal("Expected a stone copy, got " + mimic));
 		helper.succeed();
 	}
@@ -68,8 +68,8 @@ public class MimicGameTest {
 		BlockPos stone = new BlockPos(3, 1, 3);
 		helper.setBlock(stone, Blocks.STONE);
 
-		BlockPos mimic = placeAgainst(helper, stone, true);
-		helper.assertTrue(mimicAt(helper, mimic) == null, Component.literal("Sneak-placed Mimic Block should be plain"));
+		BlockPos placed = placeAgainst(helper, stone, true);
+		helper.assertTrue(mimicAt(helper, placed) == null, Component.literal("Sneak-placed Mimic Block should be plain"));
 		helper.succeed();
 	}
 
