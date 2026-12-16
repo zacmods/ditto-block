@@ -66,6 +66,20 @@ public class MimicClientGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			singleplayer.getConnection().waitForChunksRender();
 			context.takeScreenshot("mimic_blocks_vs_real_blocks");
+
+			// Close-up of the plain blocks: the 2x2 clear wall, with a stone block and a copy behind it.
+			BlockPos wall = rowStart.offset(-4, 0, 0);
+			singleplayer.getServer().runOnServer(server -> {
+				ServerLevel level = singleplayer.getConnection().getServerLevel();
+				level.setBlockAndUpdate(wall.offset(0, 0, 2), Blocks.BRICKS.defaultBlockState());
+				level.setBlockAndUpdate(wall.offset(1, 1, 2), Blocks.GOLD_BLOCK.defaultBlockState());
+			});
+			singleplayer.getServer().runCommand("tp @p " + (wall.getX() + 1) + " " + wall.getY() + " " + (wall.getZ() - 3));
+			context.waitTicks(10);
+			context.getInput().lookAt(wall.offset(1, 1, 0));
+			context.waitTicks(5);
+			singleplayer.getConnection().waitForChunksRender();
+			context.takeScreenshot("plain_mimic_blocks_closeup");
 		}
 	}
 }
