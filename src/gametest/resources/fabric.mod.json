@@ -5,8 +5,15 @@
   "name": "Mimic Block tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["com.mimicblock.test.MimicGameTest"],
-    "fabric-client-gametest": ["com.mimicblock.test.MimicClientGameTest"]
+    "fabric-gametest": [
+      "com.mimicblock.test.MimicGameTest"
+    ],
+    "fabric-client-gametest": [
+      "com.mimicblock.test.MimicClientGameTest"
+    ],
+    "main": [
+      "com.mimicblock.test.DesignPreviewBlocks"
+    ]
   },
   "depends": {
     "mimicblock": "*"
