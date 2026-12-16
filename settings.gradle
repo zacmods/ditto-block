@@ -10,4 +10,4 @@ pluginManagement {
 }
 
 // Should match your modid
-rootProject.name = 'ditto-block'
+rootProject.name = 'mimic-block'

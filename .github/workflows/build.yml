@@ -1,6 +1,6 @@
 # Builds the mod and runs the server game tests on every push and pull request.
 # A second job starts the real game client with a virtual screen and saves screenshots
-# of Ditto Blocks next to the blocks they copy.
+# of Mimic Blocks next to the blocks they copy.
 
 name: build
 on: [pull_request, push]
@@ -25,7 +25,7 @@ jobs:
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: ditto-block
+          name: mimic-block
           path: build/libs/
 
   client_game_test:

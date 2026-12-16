@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "dittoblock-test",
+  "id": "mimicblock-test",
   "version": "1.0.0",
-  "name": "Ditto Block tests",
+  "name": "Mimic Block tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["com.dittoblock.test.DittoGameTest"],
-    "fabric-client-gametest": ["com.dittoblock.test.DittoClientGameTest"]
+    "fabric-gametest": ["com.mimicblock.test.MimicGameTest"],
+    "fabric-client-gametest": ["com.mimicblock.test.MimicClientGameTest"]
   },
   "depends": {
-    "dittoblock": "*"
+    "mimicblock": "*"
   }
 }

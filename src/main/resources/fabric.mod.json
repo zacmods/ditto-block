@@ -1,21 +1,21 @@
 {
 	"schemaVersion": 1,
-	"id": "dittoblock",
+	"id": "mimicblock",
 	"version": "${version}",
-	"name": "Ditto Block",
-	"description": "A block that becomes whatever block you place it against, until you break it. Then it's a Ditto Block again.",
+	"name": "Mimic Block",
+	"description": "A block that becomes whatever block you place it against, until you break it. Then it's a Mimic Block again.",
 	"authors": [
 		"You"
 	],
 	"license": "MIT",
-	"icon": "assets/dittoblock/icon.png",
+	"icon": "assets/mimicblock/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.dittoblock.DittoBlockMod"
+			"com.mimicblock.MimicBlockMod"
 		],
 		"client": [
-			"com.dittoblock.client.DittoBlockClient"
+			"com.mimicblock.client.MimicBlockClient"
 		]
 	},
 	"depends": {
