@@ -17,7 +17,7 @@ import net.fabricmc.api.ModInitializer;
  * them next to the real Mimic Block. They never ship in the mod jar.
  */
 public class DesignPreviewBlocks implements ModInitializer {
-	public static final String[] NAMES = {"frosted", "acrylic", "molded"};
+	public static final String[] NAMES = {"frosted", "acrylic", "molded", "molded_acrylic"};
 	public static final Block[] BLOCKS = new Block[NAMES.length];
 
 	@Override

@@ -84,7 +84,7 @@ public class MimicClientGameTest implements FabricClientGameTest {
 			// Design comparison: a 2x2 wall of each clear design, with bricks and gold behind each one.
 			// Facing south, higher x is further left, so the current design goes at the highest x.
 			Block[] designs = {
-					DesignPreviewBlocks.BLOCKS[2], DesignPreviewBlocks.BLOCKS[1], DesignPreviewBlocks.BLOCKS[0], ModContent.MIMIC_BLOCK
+					DesignPreviewBlocks.BLOCKS[3], DesignPreviewBlocks.BLOCKS[2], DesignPreviewBlocks.BLOCKS[1], ModContent.MIMIC_BLOCK
 			};
 			BlockPos designStart = origin.offset(-7, 0, 20);
 			singleplayer.getServer().runOnServer(server -> {
@@ -108,6 +108,14 @@ public class MimicClientGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			singleplayer.getConnection().waitForChunksRender();
 			context.takeScreenshot("design_options");
+
+			// Close-up of the molded acrylic design (the wall at designStart).
+			singleplayer.getServer().runCommand("tp @p " + (designStart.getX() + 1) + " " + designStart.getY() + " " + (designStart.getZ() - 3));
+			context.waitTicks(10);
+			context.getInput().lookAt(designStart.offset(1, 1, 0));
+			context.waitTicks(5);
+			singleplayer.getConnection().waitForChunksRender();
+			context.takeScreenshot("molded_acrylic_closeup");
 		}
 	}
 }
