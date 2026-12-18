@@ -11,6 +11,10 @@ beacons or anything else valuable.
 *Bottom row: real blocks. Top row: Mimic Blocks copying them. The clear blocks at each end are plain
 Mimic Blocks that haven't copied anything. Taken automatically by the client game test.*
 
+![A 2x2 wall of plain Mimic Blocks with gold and bricks behind it](docs/closeup.png)
+
+*Plain Mimic Blocks up close.*
+
 ## Getting some
 Crafting table: put 8 junk blocks around a slime ball and you get **8 Mimic Blocks**.
 
