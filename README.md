@@ -1,6 +1,6 @@
 # Mimic Block (Fabric, Minecraft Java 26.4)
 
-A clear plastic block that turns into whatever block you place it against.
+A clear, aqua-tinted acrylic block that turns into whatever block you place it against.
 
 It stays that way until you break it, and then it
 drops a Mimic Block again. You never get the copied block's drops, so you can't use it to duplicate ores,
@@ -39,7 +39,8 @@ They're also in the Building Blocks creative tab.
 - **Gives off its light:** a copy of glowstone or a sea lantern lights the area.
 - **Doesn't work like it:** a copy is a disguise, not the real block. Copied sand doesn't fall, copied
   redstone blocks don't power anything, copied farmland can't be planted on, and copies never count
-  toward beacon pyramids or conduit frames. Footstep and break sounds stay the Mimic Block's own (glass sounds).
+  toward beacon pyramids or conduit frames. Footstep and break sounds stay the Mimic Block's own:
+  a dry plastic knock, and a plastic snap when it breaks.
 
 ### What it won't copy
 - Anything that stores items or data: chests, furnaces, hoppers, beacons, spawners, shulker boxes and so on.
@@ -49,6 +50,11 @@ They're also in the Building Blocks creative tab.
   Server owners can add more with a datapack.
 
 If you place it against something it won't copy, you get a plain Mimic Block.
+
+## Sounds
+The Mimic Block has its own sounds for placing, breaking, mining, walking and landing on it. The sound files
+live in `assets/mimicblock/sounds/block/mimic_block/`, and the block sound set (26.4's data-driven sound
+format) is `data/mimicblock/block_sound_set/plastic.json`. They were generated from scratch for this mod.
 
 ## Known limits (version 1)
 - Pistons can't move Mimic Blocks, the same as chests.

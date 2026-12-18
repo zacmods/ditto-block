@@ -146,4 +146,14 @@ public class MimicGameTest {
 		helper.assertItemEntityNotPresent(Items.DIAMOND_ORE, pos, 2.0);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void plasticSoundSetLoads(GameTestHelper helper) {
+		boolean present = helper.getLevel().registryAccess()
+				.lookupOrThrow(ModContent.PLASTIC_SOUNDS.registryKey())
+				.get(ModContent.PLASTIC_SOUNDS)
+				.isPresent();
+		helper.assertTrue(present, Component.literal("mimicblock:plastic block sound set is missing"));
+		helper.succeed();
+	}
 }
