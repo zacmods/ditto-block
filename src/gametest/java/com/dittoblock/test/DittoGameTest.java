@@ -15,6 +15,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -154,7 +155,7 @@ public class DittoGameTest {
 			helper.assertValueEqual(copy.getLightDampening(), real.getLightDampening(), Component.literal(name + " light dampening"));
 			helper.assertValueEqual(copy.propagatesSkylightDown(), real.propagatesSkylightDown(), Component.literal(name + " skylight"));
 			helper.assertValueEqual(copy.getShadeBrightness(level, copyAbs), real.getShadeBrightness(level, realAbs), Component.literal(name + " smooth lighting shade"));
-			helper.assertValueEqual(copy.isViewBlocking(level, copyAbs), real.isViewBlocking(level, realAbs), Component.literal(name + " view blocking"));
+			helper.assertValueEqual(copy.isViewBlocking(level, copyAbs, new AABB(copyAbs)), real.isViewBlocking(level, realAbs, new AABB(realAbs)), Component.literal(name + " view blocking"));
 		}
 
 		// Plain Ditto Blocks are clear plastic and treat light like glass.

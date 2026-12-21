@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -173,11 +174,11 @@ public class DittoBlock extends Block implements EntityBlock, FabricBlock {
 	 * head inside a block. Glass never does, so copies of it (and plain Ditto Blocks) don't either.
 	 * Registered with {@code Properties#isViewBlocking} in {@link ModContent}.
 	 */
-	static boolean isViewBlocking(BlockState state, BlockGetter level, BlockPos pos) {
+	static boolean isViewBlocking(BlockState state, BlockGetter level, BlockPos pos, AABB box) {
 		BlockState disguise = disguiseAt(level, pos);
 
 		if (disguise != null) {
-			return disguise.isViewBlocking(level, pos);
+			return disguise.isViewBlocking(level, pos, box);
 		}
 
 		return state.getValue(OPAQUE);
