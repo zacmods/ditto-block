@@ -1,0 +1,44 @@
+{
+  "block.ditto_block.break": {
+    "subtitle": "subtitles.block.ditto_block.break",
+    "sounds": [
+      "dittoblock:block/ditto_block/break1",
+      "dittoblock:block/ditto_block/break2",
+      "dittoblock:block/ditto_block/break3"
+    ]
+  },
+  "block.ditto_block.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "dittoblock:block/ditto_block/step1",
+      "dittoblock:block/ditto_block/step2",
+      "dittoblock:block/ditto_block/step3",
+      "dittoblock:block/ditto_block/step4"
+    ]
+  },
+  "block.ditto_block.place": {
+    "subtitle": "subtitles.block.ditto_block.place",
+    "sounds": [
+      "dittoblock:block/ditto_block/place1",
+      "dittoblock:block/ditto_block/place2",
+      "dittoblock:block/ditto_block/place3"
+    ]
+  },
+  "block.ditto_block.hit": {
+    "subtitle": "subtitles.block.generic.hit",
+    "sounds": [
+      "dittoblock:block/ditto_block/hit1",
+      "dittoblock:block/ditto_block/hit2",
+      "dittoblock:block/ditto_block/hit3"
+    ]
+  },
+  "block.ditto_block.fall": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "dittoblock:block/ditto_block/step1",
+      "dittoblock:block/ditto_block/step2",
+      "dittoblock:block/ditto_block/step3",
+      "dittoblock:block/ditto_block/step4"
+    ]
+  }
+}

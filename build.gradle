@@ -15,7 +15,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"mimicblock" {
+		"dittoblock" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -26,7 +26,7 @@ fabricApi {
 	configureTests {
 		// Puts the tests in src/gametest so they never end up in the mod jar.
 		createSourceSet = true
-		modId = "mimicblock-test"
+		modId = "dittoblock-test"
 		enableGameTests = true
 		enableClientGameTests = true
 		eula = true // By setting this to true, you agree to the Minecraft EULA.
