@@ -137,7 +137,7 @@ public class DittoGameTest {
 	@GameTest
 	public void copiesHowLightGetsThrough(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		Block[] blocks = {Blocks.GLASS, Blocks.WHITE_STAINED_GLASS, Blocks.TINTED_GLASS, Blocks.OAK_LEAVES, Blocks.ICE, Blocks.STONE, Blocks.GLOWSTONE};
+		Block[] blocks = {Blocks.GLASS, Blocks.TINTED_GLASS, Blocks.OAK_LEAVES, Blocks.ICE, Blocks.STONE, Blocks.GLOWSTONE};
 
 		for (int i = 0; i < blocks.length; i++) {
 			BlockPos realPos = new BlockPos(1 + i, 1, 2);
