@@ -1,0 +1,7 @@
+{
+  "break_sound": "dittoblock:block.ditto_block.break",
+  "step_sound": "dittoblock:block.ditto_block.step",
+  "place_sound": "dittoblock:block.ditto_block.place",
+  "hit_sound": "dittoblock:block.ditto_block.hit",
+  "fall_sound": "dittoblock:block.ditto_block.fall"
+}

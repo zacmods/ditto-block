@@ -1,7 +1,0 @@
-{
-  "break_sound": "mimicblock:block.mimic_block.break",
-  "step_sound": "mimicblock:block.mimic_block.step",
-  "place_sound": "mimicblock:block.mimic_block.place",
-  "hit_sound": "mimicblock:block.mimic_block.hit",
-  "fall_sound": "mimicblock:block.mimic_block.fall"
-}

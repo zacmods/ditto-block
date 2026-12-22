@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "": {
-      "fabric:type": "mimicblock:mimic",
-      "base_model": { "model": "mimicblock:block/mimic_block" }
-    }
-  }
-}
