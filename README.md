@@ -15,6 +15,10 @@ Ditto Blocks that haven't copied anything. Taken automatically by the client gam
 
 *Plain Ditto Blocks up close.*
 
+![A row of real glass next to a row of Ditto Blocks copying glass](docs/glass_rows.png)
+
+*Real glass (left) and copied glass (right): both join up into one clear pane.*
+
 ## Getting some
 Crafting table: put 8 junk blocks around a slime ball and you get **8 Ditto Blocks**.
 
