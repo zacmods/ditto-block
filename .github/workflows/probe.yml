@@ -1,0 +1,21 @@
+name: probe
+on:
+  push:
+    branches: [loader-ports]
+    paths: ['.github/workflows/probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: versions
+        run: |
+          echo "== neoforge"
+          curl -s https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml | grep -o '<version>26\.[^<]*' | sed 's/<version>//' | sort -V | awk -F. '{k=$1"."$2"."$3; last[k]=$0} END{for(k in last) print last[k]}' | sort -V
+          echo "== moddev"
+          curl -s https://maven.neoforged.net/releases/net/neoforged/moddev/net.neoforged.moddev.gradle.plugin/maven-metadata.xml | grep -o '<version>2\.[^<]*' | sed 's/<version>//' | sort -V | tail -3
+          echo "== forge"
+          curl -s https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml | grep -o '<version>26\.[^<]*' | sed 's/<version>//' | sort -V | awk -F- '{last[$1]=$0} END{for(k in last) print last[k]}' | sort -V
+          echo "== forgegradle"
+          curl -s https://maven.minecraftforge.net/net/minecraftforge/gradle/net.minecraftforge.gradle.gradle.plugin/maven-metadata.xml | grep -o '<version>7\.[^<]*' | sed 's/<version>//' | sort -V | tail -3
+          echo "== eventbus-validator"
+          curl -s https://maven.minecraftforge.net/net/minecraftforge/eventbus-validator/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | sort -V | tail -3
