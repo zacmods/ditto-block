@@ -54,7 +54,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           xvfb-run -a -s "-screen 0 1920x1080x24" timeout 300 ./gradlew -p ${{ matrix.loader }} runClient -Pmc=${{ matrix.mc }} > client.log 2>&1 || true
-          grep -E "Ditto Block model ready" client.log
+          echo "---- lines about the mod ----"
+          grep -iE "ditto" client.log | cut -c1-400 | head -60 || true
+          echo "---- errors ----"
+          grep -iE "exception|error|caused by" client.log | grep -v "Cache miss" | cut -c1-400 | head -40 || true
+          echo "---- end of log ----"
+          tail -25 client.log | cut -c1-400
+          grep -q "Ditto Block model ready" client.log
           if grep -iE "dittoblock.*(exception|error)|(exception|error).*dittoblock" client.log; then exit 1; fi
 
       - name: capture logs
