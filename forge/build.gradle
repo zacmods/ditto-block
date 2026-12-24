@@ -1,0 +1,96 @@
+// Forge build of Ditto Block. The Fabric build lives in the repository root.
+// Build for one Minecraft version:   ./gradlew -p forge build -Pmc=26.3
+// The jar ends up in forge/build/libs/.
+
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '7.0.42'
+}
+
+def mc = project.property('mc')
+def mcExact = project.property("mc_exact.${mc}")
+def forgeVersion = project.property("forge.${mc}")
+def forgeMajor = forgeVersion.tokenize('.')[0]
+
+version = "${project.mod_version}+${mcExact}"
+group = 'com.dittoblock'
+base.archivesName = 'ditto-block-forge'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Code and resources that only apply to some Minecraft versions live in folders named after them:
+// src/mc26.4 is used only for 26.4, src/mc26.1-26.3 for 26.1, 26.2 and 26.3.
+def versionParts = { String v -> v.tokenize('.').collect { it as int } }
+def compareVersions = { String a, String b ->
+	def x = versionParts(a), y = versionParts(b)
+	for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+		int c = (i < x.size() ? x[i] : 0) <=> (i < y.size() ? y[i] : 0)
+		if (c != 0) return c
+	}
+	return 0
+}
+file('src').eachDir { dir ->
+	def match = dir.name =~ /^mc([0-9.]+)(?:-([0-9.]+))?$/
+	if (match.matches()) {
+		def low = match.group(1)
+		def high = match.group(2) ?: low
+		if (compareVersions(mc, low) >= 0 && compareVersions(mc, high) <= 0) {
+			sourceSets.main.java.srcDir "${dir}/java"
+			sourceSets.main.resources.srcDir "${dir}/resources"
+		}
+	}
+}
+
+minecraft {
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			systemProperty 'forge.enabledGameTestNamespaces', 'dittoblock'
+		}
+
+		register('client')
+
+		register('server') {
+			args '--nogui'
+		}
+
+		register('gameTestServer')
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${mcExact}-${forgeVersion}")
+}
+
+processResources {
+	def props = [version: project.version, mc_exact: mcExact, forge_major: forgeMajor]
+	inputs.properties props
+	filesMatching('META-INF/mods.toml') {
+		expand props
+	}
+
+	// Textures, sounds, recipes, tags and loot tables are shared with the Fabric build.
+	// Files in this folder (and the version folders) win over the shared ones.
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	from(rootProject.file('../src/main/resources')) {
+		exclude 'fabric.mod.json'
+	}
+}
+
+jar {
+	from(rootProject.file('../LICENSE')) {
+		rename { "LICENSE_ditto-block" }
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+}

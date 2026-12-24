@@ -5,9 +5,9 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.neoforge.common.util.DeferredSoundType;
+import net.minecraftforge.common.util.ForgeSoundType;
 
-/** The parts of the Ditto Block's settings that are written differently for Minecraft 26.1. */
+/** The parts of the Ditto Block's settings that are written differently for Minecraft 26.1 and 26.2. */
 public final class VersionSpecific {
 	private VersionSpecific() {
 	}
@@ -15,7 +15,7 @@ public final class VersionSpecific {
 	/** Adds the plastic sounds and the see-through rules to the block's settings. */
 	public static BlockBehaviour.Properties blockProperties(BlockBehaviour.Properties properties) {
 		return properties
-				.sound(new DeferredSoundType(1.0F, 1.0F,
+				.sound(new ForgeSoundType(1.0F, 1.0F,
 						ModContent.BREAK_SOUND, ModContent.STEP_SOUND, ModContent.PLACE_SOUND, ModContent.HIT_SOUND, ModContent.FALL_SOUND))
 				.isViewBlocking(VersionSpecific::isViewBlocking);
 	}

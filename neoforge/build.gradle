@@ -19,10 +19,27 @@ base.archivesName = 'ditto-block-neoforge'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-sourceSets.main {
-	// Code and resources that only apply to some Minecraft versions.
-	java.srcDir "src/mc${mc}/java"
-	resources.srcDir "src/mc${mc}/resources"
+// Code and resources that only apply to some Minecraft versions live in folders named after them:
+// src/mc26.4 is used only for 26.4, src/mc26.1-26.3 for 26.1, 26.2 and 26.3.
+def versionParts = { String v -> v.tokenize('.').collect { it as int } }
+def compareVersions = { String a, String b ->
+	def x = versionParts(a), y = versionParts(b)
+	for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+		int c = (i < x.size() ? x[i] : 0) <=> (i < y.size() ? y[i] : 0)
+		if (c != 0) return c
+	}
+	return 0
+}
+file('src').eachDir { dir ->
+	def match = dir.name =~ /^mc([0-9.]+)(?:-([0-9.]+))?$/
+	if (match.matches()) {
+		def low = match.group(1)
+		def high = match.group(2) ?: low
+		if (compareVersions(mc, low) >= 0 && compareVersions(mc, high) <= 0) {
+			sourceSets.main.java.srcDir "${dir}/java"
+			sourceSets.main.resources.srcDir "${dir}/resources"
+		}
+	}
 }
 
 neoForge {

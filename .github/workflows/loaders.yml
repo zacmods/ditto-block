@@ -4,13 +4,17 @@
 name: neoforge and forge
 on: [pull_request, push]
 
+concurrency:
+  group: loaders-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        loader: [neoforge]
+        loader: [neoforge, forge]
         mc: ['26.1', '26.2', '26.3', '26.4']
     name: ${{ matrix.loader }} ${{ matrix.mc }}
     steps:
