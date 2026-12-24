@@ -44,11 +44,10 @@ public final class ModContent {
 	// A plain Ditto Block is clear acrylic plastic and breaks about as fast as clay. Once it copies something it uses that block's
 	// breaking speed instead (see DittoBlock#getDestroyProgress).
 	public static final DeferredBlock<DittoBlock> DITTO_BLOCK = BLOCKS.registerBlock("ditto_block", DittoBlock::new,
-			properties -> DittoSounds.apply(properties
+			properties -> VersionSpecific.blockProperties(properties
 					.mapColor(MapColor.NONE)
 					.strength(0.6F)
-					.lightLevel(state -> state.getValue(DittoBlock.LIGHT))
-					.isViewBlocking(DittoBlock::isViewBlocking)));
+					.lightLevel(state -> state.getValue(DittoBlock.LIGHT))));
 
 	public static final DeferredItem<DittoBlockItem> DITTO_ITEM = ITEMS.registerItem("ditto_block",
 			properties -> new DittoBlockItem(DITTO_BLOCK.get(), properties),
