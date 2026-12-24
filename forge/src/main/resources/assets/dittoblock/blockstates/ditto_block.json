@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "dittoblock:block/ditto_block" }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "dittoblock:recipe_loads",
+  "structure": "dittoblock:empty",
+  "environment": "minecraft:default",
+  "max_ticks": 100,
+  "required": true
+}

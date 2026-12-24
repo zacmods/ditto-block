@@ -1,0 +1,74 @@
+# Builds the NeoForge and Forge versions of the mod for each supported Minecraft version, runs the
+# server game tests on each, and starts each client on a virtual display to check the block model loads.
+# Each jar is saved as its own artifact on the run's page.
+
+name: neoforge and forge
+on: [pull_request, push]
+
+concurrency:
+  group: loaders-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [neoforge, forge]
+        mc: ['26.1', '26.2', '26.3', '26.4']
+    name: ${{ matrix.loader }} ${{ matrix.mc }}
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: build
+        run: ./gradlew -p ${{ matrix.loader }} build -Pmc=${{ matrix.mc }} --stacktrace
+      - name: capture jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: ditto-block-${{ matrix.loader }}-${{ matrix.mc }}
+          path: ${{ matrix.loader }}/build/libs/
+
+      - name: run server game tests
+        run: |
+          ./gradlew -p ${{ matrix.loader }} runGameTestServer -Pmc=${{ matrix.mc }} -Pgametest 2>&1 | tee gametest.log
+          # Make sure the mod's own tests ran, not just the loader's.
+          passed=$(grep -oE "All [0-9]+ required tests passed" gametest.log | grep -oE "[0-9]+" | tail -1)
+          echo "tests passed: ${passed:-none}"
+          test "${passed:-0}" -ge 8
+
+      - name: install virtual display and software graphics
+        if: ${{ !cancelled() }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri
+      - name: start the client and check the Ditto Block model loads
+        if: ${{ !cancelled() }}
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24" timeout 300 ./gradlew -p ${{ matrix.loader }} runClient -Pmc=${{ matrix.mc }} > client.log 2>&1 || true
+          echo "---- lines about the mod ----"
+          grep -iE "ditto" client.log | cut -c1-400 | head -60 || true
+          echo "---- errors ----"
+          grep -iE "exception|error|caused by" client.log | grep -v "Cache miss" | cut -c1-400 | head -40 || true
+          echo "---- end of log ----"
+          tail -25 client.log | cut -c1-400
+          grep -q "Ditto Block model ready" client.log
+          if grep -iE "dittoblock.*(exception|error)|(exception|error).*dittoblock" client.log; then exit 1; fi
+
+      - name: capture logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-${{ matrix.loader }}-${{ matrix.mc }}
+          path: |
+            gametest.log
+            client.log
+          if-no-files-found: ignore

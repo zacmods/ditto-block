@@ -1,0 +1,105 @@
+// NeoForge build of Ditto Block. The Fabric build lives in the repository root.
+// Build for one Minecraft version:   ./gradlew -p neoforge build -Pmc=26.3
+// The jar ends up in neoforge/build/libs/.
+
+plugins {
+	id 'java'
+	id 'net.neoforged.moddev' version '2.0.151'
+}
+
+def mc = project.property('mc')
+def mcExact = project.property("mc_exact.${mc}")
+def neoVersion = project.property("neoforge.${mc}")
+def mcRange = project.property("mc_range.${mc}")
+def neoRange = project.property("neoforge_range.${mc}")
+
+version = "${project.mod_version}+${mcExact}"
+group = 'com.dittoblock'
+base.archivesName = 'ditto-block-neoforge'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Code and resources that only apply to some Minecraft versions live in folders named after them:
+// src/mc26.4 is used only for 26.4, src/mc26.1-26.3 for 26.1, 26.2 and 26.3.
+def versionParts = { String v -> v.tokenize('.').collect { it as int } }
+def compareVersions = { String a, String b ->
+	def x = versionParts(a), y = versionParts(b)
+	for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+		int c = (i < x.size() ? x[i] : 0) <=> (i < y.size() ? y[i] : 0)
+		if (c != 0) return c
+	}
+	return 0
+}
+file('src').eachDir { dir ->
+	def match = dir.name =~ /^mc([0-9.]+)(?:-([0-9.]+))?$/
+	if (match.matches()) {
+		def low = match.group(1)
+		def high = match.group(2) ?: low
+		if (compareVersions(mc, low) >= 0 && compareVersions(mc, high) <= 0) {
+			sourceSets.main.java.srcDir "${dir}/java"
+			sourceSets.main.resources.srcDir "${dir}/resources"
+		}
+	}
+}
+
+// The game tests (shared by both loaders) are only compiled in with -Pgametest, so they never ship.
+if (project.hasProperty('gametest')) {
+	sourceSets.main.java.srcDir rootProject.file('../loader-tests/java')
+	sourceSets.main.java.srcDir 'src/gametest/java'
+	sourceSets.main.resources.srcDir rootProject.file('../loader-tests/resources')
+}
+
+neoForge {
+	version = neoVersion
+
+	runs {
+		configureEach {
+			systemProperty 'neoforge.enabledGameTestNamespaces', 'dittoblock'
+			logLevel = org.slf4j.event.Level.INFO
+		}
+		client {
+			client()
+			// Lets 26.4 start on a computer with only a software graphics device, like the CI machines.
+			systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
+		}
+		server {
+			server()
+			programArgument '--nogui'
+		}
+		gameTestServer {
+			type = 'gameTestServer'
+		}
+	}
+
+	mods {
+		dittoblock {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+processResources {
+	def props = [version: project.version, mc_range: mcRange, neo_range: neoRange]
+	inputs.properties props
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand props
+	}
+
+	// Textures, sounds, recipes, tags and loot tables are shared with the Fabric build.
+	// Files in this folder (and the version folder) win over the shared ones.
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	from(rootProject.file('../src/main/resources')) {
+		exclude 'fabric.mod.json'
+	}
+}
+
+jar {
+	from(rootProject.file('../LICENSE')) {
+		rename { "LICENSE_ditto-block" }
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+}

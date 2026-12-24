@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "dittoblock:copies_light_and_see_through",
+  "structure": "dittoblock:empty",
+  "environment": "minecraft:default",
+  "max_ticks": 100,
+  "required": true
+}
