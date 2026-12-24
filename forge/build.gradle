@@ -56,7 +56,10 @@ minecraft {
 			systemProperty 'forge.enabledGameTestNamespaces', 'dittoblock'
 		}
 
-		register('client')
+		register('client') {
+			// Lets 26.4 start on a computer with only a software graphics device, like the CI machines.
+			systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
+		}
 
 		register('server') {
 			args '--nogui'

@@ -1,4 +1,4 @@
-# Ditto Block (Fabric, Minecraft Java 26.4)
+# Ditto Block (Minecraft Java: Fabric 26.4, NeoForge and Forge 26.1 to 26.4)
 
 A clear, aqua-tinted acrylic block that turns into whatever block you place it against.
 
@@ -76,6 +76,32 @@ format) is `data/dittoblock/block_sound_set/plastic.json`. They were generated f
   copies join up completely.
 - Connected-texture mods should work through Fabric's block appearance API, but this hasn't been tested yet.
 
+## NeoForge and Forge
+The same mod is also built for NeoForge and Forge, for Minecraft 26.1, 26.2, 26.3 and 26.4. Each Minecraft
+version needs its own jar:
+
+| Jar | Loader | Runs on |
+|---|---|---|
+| `ditto-block-neoforge-1.0.0+26.1.2.jar` | NeoForge | Minecraft 26.1, 26.1.1, 26.1.2 |
+| `ditto-block-neoforge-1.0.0+26.2.jar` | NeoForge | Minecraft 26.2 |
+| `ditto-block-neoforge-1.0.0+26.3.jar` | NeoForge | Minecraft 26.3 |
+| `ditto-block-neoforge-1.0.0+26.4.1.jar` | NeoForge | Minecraft 26.4, 26.4.1 |
+| `ditto-block-forge-1.0.0+26.1.2.jar` | Forge 64 | Minecraft 26.1.2 |
+| `ditto-block-forge-1.0.0+26.2.jar` | Forge 65 | Minecraft 26.2 |
+| `ditto-block-forge-1.0.0+26.3.jar` | Forge 66 | Minecraft 26.3 |
+| `ditto-block-forge-1.0.0+26.4.1.jar` | Forge 68 | Minecraft 26.4.1 |
+
+Forge starts a new major version for every Minecraft release, hotfixes included, so each Forge jar runs on
+exactly one Minecraft version. Players on 26.1, 26.1.1 or 26.4 should update to the hotfix (26.1.2 or 26.4.1).
+
+Everything above works the same on all three loaders, with these differences:
+- **NeoForge:** real glass next to a copy of glass also hides its face, so the line described under
+  *Known limits* doesn't show there.
+- **Forge:** Forge has no way for one block to report another block's look, so connected-texture mods see a
+  copy as a Ditto Block.
+- **26.1 to 26.3:** block sounds aren't data files yet in these versions, so the plastic sounds are set in
+  code instead of `data/dittoblock/block_sound_set/plastic.json`. They sound the same.
+
 ## Renamed from Mimic Block
 This mod used to be called Mimic Block (`mimicblock:mimic_block`). The old block and item IDs are mapped to
 the new ones, so Mimic Blocks in existing worlds and inventories turn into Ditto Blocks and keep their
@@ -93,3 +119,19 @@ run's **ditto-block** artifact.
 The `build` job runs the server game tests (copying, sneak-placing, refused blocks, light, drops).
 The `client_game_test` job starts the real game on a virtual screen, takes the screenshot above, and
 pushes it to the `ci-screenshots` branch.
+
+### NeoForge and Forge
+Each loader has its own folder (`neoforge/`, `forge/`) and builds one Minecraft version at a time:
+
+    ./gradlew -p neoforge build -Pmc=26.3
+    ./gradlew -p forge build -Pmc=26.1
+
+The jar ends up in `neoforge/build/libs/` or `forge/build/libs/`. Textures, sounds, recipes, tags and loot
+tables come from `src/main/resources`, shared with the Fabric build. Code that differs between Minecraft
+versions lives in folders named after them, such as `neoforge/src/mc26.4` or `neoforge/src/mc26.1-26.3`.
+The version numbers of NeoForge and Forge for each Minecraft version are in each folder's
+`gradle.properties`.
+
+On GitHub Actions the **neoforge and forge** workflow builds all eight jars (download them from the run's
+`ditto-block-neoforge-26.x` and `ditto-block-forge-26.x` artifacts), runs the server game tests in
+`loader-tests/` on each one, and starts each client on a virtual screen to check the Ditto Block model loads.

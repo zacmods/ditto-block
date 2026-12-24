@@ -59,6 +59,8 @@ neoForge {
 		}
 		client {
 			client()
+			// Lets 26.4 start on a computer with only a software graphics device, like the CI machines.
+			systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
 		}
 		server {
 			server()
