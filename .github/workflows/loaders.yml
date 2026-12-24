@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         loader: [neoforge, forge]
-        mc: ['26.4']  # TEMP: only 26.4 while fixing its client start
+        mc: ['26.1', '26.2', '26.3', '26.4']
     name: ${{ matrix.loader }} ${{ matrix.mc }}
     steps:
       - name: checkout repository
