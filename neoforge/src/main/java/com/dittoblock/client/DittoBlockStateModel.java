@@ -197,6 +197,7 @@ public class DittoBlockStateModel implements DynamicBlockStateModel {
 
 		@Override
 		public BlockStateModel bake(ModelBaker baker) {
+			DittoBlockClient.LOGGER.info("Ditto Block model ready");
 			return new DittoBlockStateModel(this.baseModel.bake(baker));
 		}
 	}

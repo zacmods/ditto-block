@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import com.mojang.logging.LogUtils;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
@@ -24,6 +26,8 @@ public final class DittoBlockClient {
 	private DittoBlockClient() {
 	}
 
+	private static final Logger LOGGER = LogUtils.getLogger();
+
 	/** Grass, leaves and the like use at most a couple of colour layers. */
 	private static final int TINT_LAYERS = 4;
 
@@ -35,14 +39,18 @@ public final class DittoBlockClient {
 	/** Wraps the plain Ditto Block model so it can draw whatever block a copy is pretending to be. */
 	private static void wrapModels(ModelEvent.ModifyBakingResult event) {
 		Map<BlockState, BlockStateModel> models = event.getResults().blockStateModels();
+		int wrapped = 0;
 
 		for (BlockState state : ModContent.DITTO_BLOCK.get().getStateDefinition().getPossibleStates()) {
 			BlockStateModel base = models.get(state);
 
 			if (base != null && !(base instanceof DittoBlockStateModel)) {
 				models.put(state, new DittoBlockStateModel(base));
+				wrapped++;
 			}
 		}
+
+		LOGGER.info("Ditto Block model ready ({} block states)", wrapped);
 	}
 
 	/**

@@ -2,7 +2,9 @@ package com.dittoblock.client;
 
 import java.util.List;
 
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntList;
+import org.slf4j.Logger;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
@@ -22,6 +24,8 @@ import com.dittoblock.ModContent;
 
 @Mod(value = DittoBlockMod.MOD_ID, dist = Dist.CLIENT)
 public class DittoBlockClient {
+	static final Logger LOGGER = LogUtils.getLogger();
+
 	public DittoBlockClient(IEventBus modBus) {
 		ModelTypes.register(modBus);
 

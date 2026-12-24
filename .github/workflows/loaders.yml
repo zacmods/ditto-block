@@ -66,3 +66,45 @@ jobs:
           name: gametest-logs-${{ matrix.loader }}-${{ matrix.mc }}
           path: ${{ matrix.loader }}/run*/logs/
           if-no-files-found: ignore
+
+  # Starts the real game to the title screen on a virtual display, so the block models load, and checks
+  # the log for the line the mod prints once its model is in place.
+  client:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [neoforge, forge]
+        mc: ['26.1', '26.2', '26.3', '26.4']
+    name: ${{ matrix.loader }} ${{ matrix.mc }} client start
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: install virtual display and software graphics
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: prepare the client
+        run: ./gradlew -p ${{ matrix.loader }} classes -Pmc=${{ matrix.mc }}
+      - name: start the client for a few minutes
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24" timeout 300 ./gradlew -p ${{ matrix.loader }} runClient -Pmc=${{ matrix.mc }} > client.log 2>&1 || true
+          LOG=$(ls ${{ matrix.loader }}/run/logs/latest.log 2>/dev/null || echo client.log)
+          grep -E "Ditto Block model ready" "$LOG" client.log
+          if grep -iE "dittoblock.*(exception|error)|(exception|error).*dittoblock" "$LOG" client.log; then exit 1; fi
+      - name: capture logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-logs-${{ matrix.loader }}-${{ matrix.mc }}
+          path: |
+            client.log
+            ${{ matrix.loader }}/run/logs/
+          if-no-files-found: ignore
