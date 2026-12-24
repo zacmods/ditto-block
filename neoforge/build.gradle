@@ -1,0 +1,79 @@
+// NeoForge build of Ditto Block. The Fabric build lives in the repository root.
+// Build for one Minecraft version:   ./gradlew -p neoforge build -Pmc=26.3
+// The jar ends up in neoforge/build/libs/.
+
+plugins {
+	id 'java'
+	id 'net.neoforged.moddev' version '2.0.151'
+}
+
+def mc = project.property('mc')
+def mcExact = project.property("mc_exact.${mc}")
+def neoVersion = project.property("neoforge.${mc}")
+def mcRange = project.property("mc_range.${mc}")
+def neoRange = project.property("neoforge_range.${mc}")
+
+version = "${project.mod_version}+${mcExact}"
+group = 'com.dittoblock'
+base.archivesName = 'ditto-block-neoforge'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets.main {
+	// Code and resources that only apply to some Minecraft versions.
+	java.srcDir "src/mc${mc}/java"
+	resources.srcDir "src/mc${mc}/resources"
+}
+
+neoForge {
+	version = neoVersion
+
+	runs {
+		configureEach {
+			systemProperty 'neoforge.enabledGameTestNamespaces', 'dittoblock'
+			logLevel = org.slf4j.event.Level.INFO
+		}
+		client {
+			client()
+		}
+		server {
+			server()
+			programArgument '--nogui'
+		}
+		gameTestServer {
+			type = 'gameTestServer'
+		}
+	}
+
+	mods {
+		dittoblock {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+processResources {
+	def props = [version: project.version, mc_range: mcRange, neo_range: neoRange]
+	inputs.properties props
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand props
+	}
+
+	// Textures, sounds, recipes, tags and loot tables are shared with the Fabric build.
+	// Files in this folder (and the version folder) win over the shared ones.
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	from(rootProject.file('../src/main/resources')) {
+		exclude 'fabric.mod.json'
+	}
+}
+
+jar {
+	from(rootProject.file('../LICENSE')) {
+		rename { "LICENSE_ditto-block" }
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+}
