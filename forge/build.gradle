@@ -11,6 +11,7 @@ def mc = project.property('mc')
 def mcExact = project.property("mc_exact.${mc}")
 def forgeVersion = project.property("forge.${mc}")
 def forgeMajor = forgeVersion.tokenize('.')[0]
+def packFormat = project.property("pack_format.${mc}")
 
 version = "${project.mod_version}+${mcExact}"
 group = 'com.dittoblock'
@@ -77,9 +78,9 @@ dependencies {
 }
 
 processResources {
-	def props = [version: project.version, mc_exact: mcExact, forge_major: forgeMajor]
+	def props = [version: project.version, mc_exact: mcExact, forge_major: forgeMajor, pack_format: packFormat]
 	inputs.properties props
-	filesMatching('META-INF/mods.toml') {
+	filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
 		expand props
 	}
 
