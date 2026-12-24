@@ -18,9 +18,23 @@ public final class DittoBlockMod {
 
 	public DittoBlockMod(FMLJavaModLoadingContext context) {
 		ModContent.register(context.getModBusGroup());
+		registerGameTests(context);
 
 		if (FMLEnvironment.dist.isClient()) {
 			DittoBlockClient.init();
+		}
+	}
+
+	/** The game tests are only in builds made with -Pgametest (see forge/build.gradle), never in released jars. */
+	private static void registerGameTests(FMLJavaModLoadingContext context) {
+		try {
+			Class.forName("com.dittoblock.test.ForgeGameTests")
+					.getMethod("register", net.minecraftforge.eventbus.api.bus.BusGroup.class)
+					.invoke(null, context.getModBusGroup());
+		} catch (ClassNotFoundException notATestBuild) {
+			// Normal: released jars have no tests.
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Couldn't register the Ditto Block game tests", e);
 		}
 	}
 }

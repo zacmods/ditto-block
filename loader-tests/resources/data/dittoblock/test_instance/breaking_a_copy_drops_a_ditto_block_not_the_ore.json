@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "dittoblock:breaking_a_copy_drops_a_ditto_block_not_the_ore",
+  "structure": "dittoblock:empty",
+  "environment": "minecraft:default",
+  "max_ticks": 100,
+  "required": true
+}

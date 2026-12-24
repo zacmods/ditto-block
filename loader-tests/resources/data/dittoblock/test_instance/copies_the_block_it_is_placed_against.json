@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "dittoblock:copies_the_block_it_is_placed_against",
+  "structure": "dittoblock:empty",
+  "environment": "minecraft:default",
+  "max_ticks": 100,
+  "required": true
+}

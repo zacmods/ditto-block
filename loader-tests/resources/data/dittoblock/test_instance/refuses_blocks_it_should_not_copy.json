@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "dittoblock:refuses_blocks_it_should_not_copy",
+  "structure": "dittoblock:empty",
+  "environment": "minecraft:default",
+  "max_ticks": 100,
+  "required": true
+}

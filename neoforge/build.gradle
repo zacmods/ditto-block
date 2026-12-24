@@ -42,6 +42,13 @@ file('src').eachDir { dir ->
 	}
 }
 
+// The game tests (shared by both loaders) are only compiled in with -Pgametest, so they never ship.
+if (project.hasProperty('gametest')) {
+	sourceSets.main.java.srcDir rootProject.file('../loader-tests/java')
+	sourceSets.main.java.srcDir 'src/gametest/java'
+	sourceSets.main.resources.srcDir rootProject.file('../loader-tests/resources')
+}
+
 neoForge {
 	version = neoVersion
 
