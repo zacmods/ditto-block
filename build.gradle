@@ -119,6 +119,9 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 java {
+	// 1.21.x is compiled for and run on Java 21, the version it was made for.
+	toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
 	// if it is present.
 	// If you remove this line, sources will not be generated.

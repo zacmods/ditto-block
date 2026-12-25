@@ -9,5 +9,10 @@ pluginManagement {
 	}
 }
 
+// Lets Gradle download the Java version a build asks for (Java 21 for Minecraft 1.21.x).
+plugins {
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 // Should match your modid
 rootProject.name = 'ditto-block'

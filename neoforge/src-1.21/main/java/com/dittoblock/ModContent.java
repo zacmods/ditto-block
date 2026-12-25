@@ -6,8 +6,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 import net.neoforged.bus.api.IEventBus;
@@ -43,14 +45,14 @@ public final class ModContent {
 	// A plain Ditto Block is clear acrylic plastic and breaks about as fast as clay. Once it copies something it uses that block's
 	// breaking speed instead (see DittoBlock#getDestroyProgress).
 	public static final DeferredBlock<DittoBlock> DITTO_BLOCK = BLOCKS.registerBlock("ditto_block", DittoBlock::new,
-			properties -> VersionSpecific.blockProperties(properties
+			VersionSpecific.blockProperties(BlockBehaviour.Properties.of()
 					.mapColor(MapColor.NONE)
 					.strength(0.6F)
 					.lightLevel(state -> state.getValue(DittoBlock.LIGHT))));
 
 	public static final DeferredItem<DittoBlockItem> DITTO_ITEM = ITEMS.registerItem("ditto_block",
 			properties -> new DittoBlockItem(DITTO_BLOCK.get(), properties),
-			properties -> properties.useBlockDescriptionPrefix());
+			new Item.Properties().useBlockDescriptionPrefix());
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DittoBlockEntity>> DITTO_BLOCK_ENTITY =
 			BLOCK_ENTITY_TYPES.register("ditto_block", () -> new BlockEntityType<>(DittoBlockEntity::new, DITTO_BLOCK.get()));
