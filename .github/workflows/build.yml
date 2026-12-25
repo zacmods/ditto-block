@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['1.21.10', '1.21.11']  # TEMP while porting
+        mc: ['1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.1', '26.2', '26.3', '26.4']
     name: fabric ${{ matrix.mc }}
     steps:
       - name: checkout repository
@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['1.21.10', '1.21.11']  # TEMP while porting
+        mc: ['1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.1', '26.2', '26.3', '26.4']
     name: fabric ${{ matrix.mc }} client game test
     permissions:
       contents: write
