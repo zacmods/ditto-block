@@ -11,8 +11,6 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.sounds.BlockSoundSet;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -34,20 +32,22 @@ public final class ModContent {
 	public static final TagKey<Block> CANNOT_COPY =
 			TagKey.create(Registries.BLOCK, DittoBlockMod.id("cannot_copy"));
 
-	/** The Ditto Block's own plastic sounds: data/dittoblock/block_sound_set/plastic.json. */
-	public static final ResourceKey<BlockSoundSet> PLASTIC_SOUNDS =
-			ResourceKey.create(BlockSoundSets.GLASS.registryKey(), DittoBlockMod.id("plastic"));
+	// The Ditto Block's own plastic sounds, registered in register().
+	public static final SoundEvent BREAK_SOUND = sound("break");
+	public static final SoundEvent STEP_SOUND = sound("step");
+	public static final SoundEvent PLACE_SOUND = sound("place");
+	public static final SoundEvent HIT_SOUND = sound("hit");
+	public static final SoundEvent FALL_SOUND = sound("fall");
 
 	// A plain Ditto Block is clear acrylic plastic and breaks about as fast as clay. Once it copies something it uses that block's
 	// breaking speed instead (see DittoBlock#getDestroyProgress).
+	// The sounds and the see-through rules are written differently in each Minecraft version (see VersionSpecific).
 	public static final DittoBlock DITTO_BLOCK = new DittoBlock(
-			BlockBehaviour.Properties.of()
+			VersionSpecific.blockProperties(BlockBehaviour.Properties.of()
 					.mapColor(MapColor.NONE)
 					.strength(0.6F)
-					.sound(PLASTIC_SOUNDS)
 					.lightLevel(state -> state.getValue(DittoBlock.LIGHT))
-					.isViewBlocking(DittoBlock::isViewBlocking)
-					.setId(DITTO_BLOCK_KEY));
+					.setId(DITTO_BLOCK_KEY)));
 
 	public static final Item DITTO_ITEM = new DittoBlockItem(
 			DITTO_BLOCK,
@@ -56,14 +56,13 @@ public final class ModContent {
 	public static final BlockEntityType<DittoBlockEntity> DITTO_BLOCK_ENTITY =
 			FabricBlockEntityTypeBuilder.create(DittoBlockEntity::new, DITTO_BLOCK).build();
 
-	private static void registerSound(String name) {
-		Identifier id = DittoBlockMod.id("block.ditto_block." + name);
-		Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+	private static SoundEvent sound(String name) {
+		return SoundEvent.createVariableRangeEvent(DittoBlockMod.id("block.ditto_block." + name));
 	}
 
 	public static void register() {
-		for (String sound : new String[] {"break", "step", "place", "hit", "fall"}) {
-			registerSound(sound);
+		for (SoundEvent sound : new SoundEvent[] {BREAK_SOUND, STEP_SOUND, PLACE_SOUND, HIT_SOUND, FALL_SOUND}) {
+			Registry.register(BuiltInRegistries.SOUND_EVENT, sound.location(), sound);
 		}
 
 		Registry.register(BuiltInRegistries.BLOCK, DITTO_BLOCK_KEY, DITTO_BLOCK);

@@ -15,7 +15,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -155,7 +154,7 @@ public class DittoGameTest {
 			helper.assertValueEqual(copy.getLightDampening(), real.getLightDampening(), Component.literal(name + " light dampening"));
 			helper.assertValueEqual(copy.propagatesSkylightDown(), real.propagatesSkylightDown(), Component.literal(name + " skylight"));
 			helper.assertValueEqual(copy.getShadeBrightness(level, copyAbs), real.getShadeBrightness(level, realAbs), Component.literal(name + " smooth lighting shade"));
-			helper.assertValueEqual(copy.isViewBlocking(level, copyAbs, new AABB(copyAbs)), real.isViewBlocking(level, realAbs, new AABB(realAbs)), Component.literal(name + " view blocking"));
+			helper.assertValueEqual(TestVersionSpecific.isViewBlocking(copy, level, copyAbs), TestVersionSpecific.isViewBlocking(real, level, realAbs), Component.literal(name + " view blocking"));
 		}
 
 		// Plain Ditto Blocks are clear plastic and treat light like glass.
@@ -183,12 +182,8 @@ public class DittoGameTest {
 	}
 
 	@GameTest
-	public void plasticSoundSetLoads(GameTestHelper helper) {
-		boolean present = helper.getLevel().registryAccess()
-				.lookupOrThrow(ModContent.PLASTIC_SOUNDS.registryKey())
-				.get(ModContent.PLASTIC_SOUNDS)
-				.isPresent();
-		helper.assertTrue(present, Component.literal("dittoblock:plastic block sound set is missing"));
+	public void plasticSoundsLoad(GameTestHelper helper) {
+		TestVersionSpecific.checkPlasticSounds(helper);
 		helper.succeed();
 	}
 }

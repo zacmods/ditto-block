@@ -3,12 +3,9 @@ package com.dittoblock;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -19,7 +16,7 @@ import net.fabricmc.fabric.api.blockgetter.v2.RenderDataBlockEntity;
  * Remembers which block a Ditto Block is pretending to be (its disguise). The client reads that through
  * {@link #getRenderData()} to draw the disguise.
  */
-public class DittoBlockEntity extends BlockEntity implements RenderDataBlockEntity {
+public class DittoBlockEntity extends DittoBlockEntityBase implements RenderDataBlockEntity {
 	private static final String DISGUISE_KEY = "disguise";
 	/** Where blocks saved while the mod was called Mimic Block keep their disguise. */
 	private static final String OLD_DISGUISE_KEY = "mimic";
@@ -83,10 +80,5 @@ public class DittoBlockEntity extends BlockEntity implements RenderDataBlockEnti
 	@Override
 	public ClientboundBlockEntityDataPacket getUpdatePacket() {
 		return ClientboundBlockEntityDataPacket.create(this);
-	}
-
-	@Override
-	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
-		return this.saveCustomOnly(registries);
 	}
 }
