@@ -1,10 +1,12 @@
 package com.dittoblock.test;
 
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -63,7 +65,7 @@ public class DittoClientGameTest implements FabricClientGameTest {
 			});
 
 			context.waitTicks(10);
-			context.getInput().lookAt(rowStart.offset(SHOWCASE.length, 1, 0));
+			lookAt(context, rowStart.offset(SHOWCASE.length, 1, 0));
 			context.waitTicks(5);
 			singleplayer.getClientWorld().waitForChunksRender();
 			context.takeScreenshot("ditto_blocks_vs_real_blocks");
@@ -77,7 +79,7 @@ public class DittoClientGameTest implements FabricClientGameTest {
 			});
 			singleplayer.getServer().runCommand("tp @p " + (wall.getX() + 1) + " " + wall.getY() + " " + (wall.getZ() - 3));
 			context.waitTicks(10);
-			context.getInput().lookAt(wall.offset(1, 1, 0));
+			lookAt(context, wall.offset(1, 1, 0));
 			context.waitTicks(5);
 			singleplayer.getClientWorld().waitForChunksRender();
 			context.takeScreenshot("plain_ditto_blocks_closeup");
@@ -105,10 +107,15 @@ public class DittoClientGameTest implements FabricClientGameTest {
 			});
 			singleplayer.getServer().runCommand("tp @p " + (rows.getX() + 1) + " " + (rows.getY() + 2) + " " + (rows.getZ() - 3));
 			context.waitTicks(10);
-			context.getInput().lookAt(rows.offset(1, 0, 4));
+			lookAt(context, rows.offset(1, 0, 4));
 			context.waitTicks(5);
 			singleplayer.getClientWorld().waitForChunksRender();
 			context.takeScreenshot("glass_rows_real_vs_ditto");
 		}
+	}
+
+	/** Turns the player to look at the middle of a block. (1.21's test tools have no lookAt.) */
+	private static void lookAt(ClientGameTestContext context, BlockPos target) {
+		context.runOnClient(client -> client.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(target)));
 	}
 }
