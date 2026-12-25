@@ -1,7 +1,7 @@
 # Builds the Fabric version of the mod for each supported Minecraft version and runs the server game
 # tests on every push and pull request. A second job starts the real game client with a virtual screen
 # and saves screenshots of Ditto Blocks next to the blocks they copy. The 26.4 screenshots go to the
-# ci-screenshots branch, the others to ci-screenshots-26.1, ci-screenshots-26.2 and ci-screenshots-26.3.
+# ci-screenshots branch, the others to ci-screenshots-<version> for each other version.
 
 name: build
 on: [pull_request, push]
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['26.1', '26.2', '26.3', '26.4']
+        mc: ['1.21.5', '1.21.8', '1.21.10', '1.21.11']  # TEMP while porting
     name: fabric ${{ matrix.mc }}
     steps:
       - name: checkout repository
@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['26.1', '26.2', '26.3', '26.4']
+        mc: ['1.21.5', '1.21.8', '1.21.10', '1.21.11']  # TEMP while porting
     name: fabric ${{ matrix.mc }} client game test
     permissions:
       contents: write
