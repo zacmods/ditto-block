@@ -1,4 +1,4 @@
-# Ditto Block (Minecraft Java: Fabric 26.4, NeoForge and Forge 26.1 to 26.4)
+# Ditto Block (Minecraft Java 26.1 to 26.4: Fabric, NeoForge and Forge)
 
 A clear, aqua-tinted acrylic block that turns into whatever block you place it against.
 
@@ -76,12 +76,16 @@ format) is `data/dittoblock/block_sound_set/plastic.json`. They were generated f
   copies join up completely.
 - Connected-texture mods should work through Fabric's block appearance API, but this hasn't been tested yet.
 
-## NeoForge and Forge
-The same mod is also built for NeoForge and Forge, for Minecraft 26.1, 26.2, 26.3 and 26.4. Each Minecraft
-version needs its own jar:
+## Versions
+The mod is built for Fabric, NeoForge and Forge, for Minecraft 26.1, 26.2, 26.3 and 26.4. Each loader and
+Minecraft version needs its own jar:
 
 | Jar | Loader | Runs on |
 |---|---|---|
+| `ditto-block-fabric-1.0.0+26.1.2.jar` | Fabric | Minecraft 26.1, 26.1.1, 26.1.2 |
+| `ditto-block-fabric-1.0.0+26.2.jar` | Fabric | Minecraft 26.2 |
+| `ditto-block-fabric-1.0.0+26.3.jar` | Fabric | Minecraft 26.3 |
+| `ditto-block-fabric-1.0.0+26.4.jar` | Fabric | Minecraft 26.4, 26.4.1 |
 | `ditto-block-neoforge-1.0.0+26.1.2.jar` | NeoForge | Minecraft 26.1, 26.1.1, 26.1.2 |
 | `ditto-block-neoforge-1.0.0+26.2.jar` | NeoForge | Minecraft 26.2 |
 | `ditto-block-neoforge-1.0.0+26.3.jar` | NeoForge | Minecraft 26.3 |
@@ -111,14 +115,20 @@ use `dittoblock:` instead.
 ## Building
 Requires JDK 25.
 
-    ./gradlew build
+The Fabric build lives in the repository root and builds one Minecraft version at a time:
 
-The jar ends up in `build/libs/`. Every push also builds on GitHub Actions. Download the jar from the
-run's **ditto-block** artifact.
+    ./gradlew build              (26.4)
+    ./gradlew build -Pmc=26.1    (or 26.2, 26.3)
 
-The `build` job runs the server game tests (copying, sneak-placing, refused blocks, light, drops).
-The `client_game_test` job starts the real game on a virtual screen, takes the screenshot above, and
-pushes it to the `ci-screenshots` branch.
+The jar ends up in `build/libs/`. Code that differs between Minecraft versions lives in folders named after
+them, such as `src/mc26.4` or `src/mc26.1-26.3`, each with `main/`, `client/` and `gametest/` inside. The
+Minecraft and Fabric API versions for each one are in `gradle.properties`.
+
+Every push also builds all four Fabric versions on GitHub Actions. Download the jars from the run's
+`ditto-block-fabric-26.x` artifacts. The `build` jobs run the server game tests (copying, sneak-placing,
+refused blocks, light, drops). The `client_game_test` jobs start the real game on a virtual screen and take
+screenshots like the one above: 26.4's go to the `ci-screenshots` branch, the others to
+`ci-screenshots-26.1`, `ci-screenshots-26.2` and `ci-screenshots-26.3`.
 
 ### NeoForge and Forge
 Each loader has its own folder (`neoforge/`, `forge/`) and builds one Minecraft version at a time:

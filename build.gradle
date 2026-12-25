@@ -1,6 +1,44 @@
+// Fabric build of Ditto Block. Builds one Minecraft version at a time:
+//   ./gradlew build              (26.4, set by mc= in gradle.properties)
+//   ./gradlew build -Pmc=26.1    (or 26.2, 26.3)
+// The jar ends up in build/libs/. The NeoForge and Forge builds live in neoforge/ and forge/.
+
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
+}
+
+def mc = project.property('mc')
+def minecraftVersion = project.property("minecraft_version.${mc}")
+def fabricApiVersion = project.property("fabric_api_version.${mc}")
+def minecraftRange = project.property("minecraft_range.${mc}")
+
+version = "${project.version}+${minecraftVersion}"
+base.archivesName = 'ditto-block-fabric'
+
+// Code that only applies to some Minecraft versions lives in folders named after them, each with
+// main/, client/ and gametest/ inside: src/mc26.4 is used only for 26.4, src/mc26.1-26.3 for 26.1 to 26.3.
+def versionParts = { String v -> v.tokenize('.').collect { it as int } }
+def compareVersions = { String a, String b ->
+	def x = versionParts(a), y = versionParts(b)
+	for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+		int c = (i < x.size() ? x[i] : 0) <=> (i < y.size() ? y[i] : 0)
+		if (c != 0) return c
+	}
+	return 0
+}
+def versionFolders = file('src').listFiles().findAll { dir ->
+	def match = dir.name =~ /^mc([0-9.]+)(?:-([0-9.]+))?$/
+	if (!dir.isDirectory() || !match.matches()) return false
+	def low = match.group(1)
+	def high = match.group(2) ?: low
+	return compareVersions(mc, low) >= 0 && compareVersions(mc, high) <= 0
+}
+sourceSets.configureEach { sourceSet ->
+	versionFolders.each { dir ->
+		sourceSet.java.srcDir "${dir}/${sourceSet.name}/java"
+		sourceSet.resources.srcDir "${dir}/${sourceSet.name}/resources"
+	}
 }
 
 repositories {
@@ -35,19 +73,19 @@ fabricApi {
 
 dependencies {
 	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	minecraft "com.mojang:minecraft:${minecraftVersion}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def props = [version: project.version, minecraft_range: minecraftRange]
+	inputs.properties props
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand props
 	}
 }
 

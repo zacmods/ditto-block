@@ -1,13 +1,23 @@
-# Builds the mod and runs the server game tests on every push and pull request.
-# A second job starts the real game client with a virtual screen and saves screenshots
-# of Ditto Blocks next to the blocks they copy.
+# Builds the Fabric version of the mod for each supported Minecraft version and runs the server game
+# tests on every push and pull request. A second job starts the real game client with a virtual screen
+# and saves screenshots of Ditto Blocks next to the blocks they copy. The 26.4 screenshots go to the
+# ci-screenshots branch, the others to ci-screenshots-26.1, ci-screenshots-26.2 and ci-screenshots-26.3.
 
 name: build
 on: [pull_request, push]
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['26.1', '26.2', '26.3', '26.4']
+    name: fabric ${{ matrix.mc }}
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -21,15 +31,20 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build (also runs server game tests)
-        run: ./gradlew build
+        run: ./gradlew build -Pmc=${{ matrix.mc }}
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: ditto-block
+          name: ditto-block-fabric-${{ matrix.mc }}
           path: build/libs/
 
   client_game_test:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['26.1', '26.2', '26.3', '26.4']
+    name: fabric ${{ matrix.mc }} client game test
     permissions:
       contents: write
     steps:
@@ -45,25 +60,27 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: run client game test
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest -Pmc=${{ matrix.mc }}
       - name: capture screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: client-screenshots
+          name: client-screenshots-${{ matrix.mc }}
           path: |
             build/run/clientGameTest/screenshots
             run/**/screenshots
           if-no-files-found: warn
       - name: publish screenshots to the ci-screenshots branch
         if: ${{ !cancelled() && github.event_name == 'push' }}
+        env:
+          BRANCH: ${{ matrix.mc == '26.4' && 'ci-screenshots' || format('ci-screenshots-{0}', matrix.mc) }}
         run: |
           mkdir -p /tmp/shots
           find build/run run -path '*screenshots*' -name '*.png' -exec cp {} /tmp/shots/ \; 2>/dev/null || true
           cd /tmp/shots
-          git init -q -b ci-screenshots
+          git init -q -b "$BRANCH"
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
-          git commit -qm "Screenshots for ${GITHUB_SHA}" || exit 0
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+          git commit -qm "Minecraft ${{ matrix.mc }} screenshots for ${GITHUB_SHA}" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
