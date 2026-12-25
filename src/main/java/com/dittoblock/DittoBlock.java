@@ -168,9 +168,6 @@ public class DittoBlock extends Block implements EntityBlock, FabricBlock {
 		return super.getShadeBrightness(state, level, pos);
 	}
 
-		return state.getValue(OPAQUE);
-	}
-
 	/** Lets connected-texture mods (and Fabric's own systems) see the copied block instead. */
 	@Override
 	public BlockState getAppearance(BlockState state, BlockAndLightGetter renderView, BlockPos pos, Direction side, @Nullable BlockState sourceState, @Nullable BlockPos sourcePos) {
