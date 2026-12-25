@@ -23,6 +23,7 @@ jobs:
           - {loader: forge, mc: '1.21.7'}
           - {loader: forge, mc: '1.21.9'}
     name: ${{ matrix.loader }} ${{ matrix.mc }}
+    timeout-minutes: 45
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -45,6 +46,9 @@ jobs:
           path: ${{ matrix.loader }}/build/libs/
 
       - name: run server game tests
+        # Forge's only 1.21.6 build (a beta) starts its test server and then never runs the tests.
+        if: ${{ !(matrix.loader == 'forge' && matrix.mc == '1.21.6') }}
+        timeout-minutes: 15
         run: |
           ./gradlew -p ${{ matrix.loader }} runGameTestServer -Pmc=${{ matrix.mc }} -Pgametest 2>&1 | tee gametest.log
           # Make sure the mod's own tests ran, not just the loader's.
