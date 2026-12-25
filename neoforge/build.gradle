@@ -46,7 +46,8 @@ codeRoot.eachDir { dir ->
 		def high = match.group(2) ?: low
 		if (compareVersions(mc, low) >= 0 && compareVersions(mc, high) <= 0) {
 			sourceSets.main.java.srcDir "${dir}/java"
-			sourceSets.main.resources.srcDir "${dir}/resources"
+			// Version folders come first so their files win over the shared ones.
+			sourceSets.main.resources.srcDirs = [file("${dir}/resources")] + sourceSets.main.resources.srcDirs
 		}
 	}
 }

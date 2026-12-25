@@ -15,8 +15,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        loader: [neoforge]  # TEMP while porting
+        loader: [neoforge, forge]
         mc: ['1.21.5', '1.21.8', '1.21.10', '1.21.11']  # TEMP while porting
+        include:
+          - {loader: forge, mc: '1.21.6'}
+          - {loader: forge, mc: '1.21.7'}
+          - {loader: forge, mc: '1.21.9'}
     name: ${{ matrix.loader }} ${{ matrix.mc }}
     steps:
       - name: checkout repository

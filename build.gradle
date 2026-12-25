@@ -52,7 +52,7 @@ sourceSets.configureEach { sourceSet ->
 	}
 	versionFolders.each { dir ->
 		sourceSet.java.srcDir "${dir}/${sourceSet.name}/java"
-		sourceSet.resources.srcDir "${dir}/${sourceSet.name}/resources"
+		sourceSet.resources.srcDirs = [file("${dir}/${sourceSet.name}/resources")] + sourceSet.resources.srcDirs
 	}
 }
 
