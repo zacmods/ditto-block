@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/zacmods/ditto-block/issues"
+
+[[mods]]
+modId = "dittoblock"
+version = "${version}"
+displayName = "Ditto Block"
+displayURL = "https://github.com/zacmods/ditto-block"
+logoFile = "assets/dittoblock/icon.png"
+authors = "ZacMods"
+description = '''A block that becomes whatever block you place it against, until you break it. Then it's a Ditto Block again.'''
+
+[[dependencies.dittoblock]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.dittoblock]]
+modId = "minecraft"
+type = "required"
+versionRange = "${mc_range}"
+ordering = "NONE"
+side = "BOTH"

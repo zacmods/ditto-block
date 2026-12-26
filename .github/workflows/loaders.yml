@@ -16,8 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         loader: [neoforge, forge]
-        mc: ['26.1', '26.2', '26.3', '26.4']
+        mc: ['1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.1', '26.2', '26.3', '26.4']
+        include:
+          # Forge also has its own builds for these (NeoForge's stayed in beta).
+          - {loader: forge, mc: '1.21.6'}
+          - {loader: forge, mc: '1.21.7'}
+          - {loader: forge, mc: '1.21.9'}
     name: ${{ matrix.loader }} ${{ matrix.mc }}
+    timeout-minutes: 45
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -40,6 +46,9 @@ jobs:
           path: ${{ matrix.loader }}/build/libs/
 
       - name: run server game tests
+        # Forge's only 1.21.6 build (a beta) starts its test server and then never runs the tests.
+        if: ${{ !(matrix.loader == 'forge' && matrix.mc == '1.21.6') }}
+        timeout-minutes: 15
         run: |
           ./gradlew -p ${{ matrix.loader }} runGameTestServer -Pmc=${{ matrix.mc }} -Pgametest 2>&1 | tee gametest.log
           # Make sure the mod's own tests ran, not just the loader's.

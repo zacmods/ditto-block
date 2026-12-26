@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "Ditto Block resources",
+    "pack_format": ${pack_format}
+  }
+}

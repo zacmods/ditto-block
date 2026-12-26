@@ -30,22 +30,32 @@ def compareVersions = { String a, String b ->
 	}
 	return 0
 }
-file('src').eachDir { dir ->
+// Minecraft 1.21.x has its own code in src-1.21/ (laid out the same way) and runs on Java 21.
+def legacy = compareVersions(mc, '26.1') < 0
+def javaVersion = legacy ? 21 : 25
+def codeRoot = file(legacy ? 'src-1.21' : 'src')
+if (legacy) {
+	sourceSets.main.java.srcDirs = ['src-1.21/main/java']
+	sourceSets.main.resources.srcDirs = ['src-1.21/main/resources', 'src/main/resources']
+}
+
+codeRoot.eachDir { dir ->
 	def match = dir.name =~ /^mc([0-9.]+)(?:-([0-9.]+))?$/
 	if (match.matches()) {
 		def low = match.group(1)
 		def high = match.group(2) ?: low
 		if (compareVersions(mc, low) >= 0 && compareVersions(mc, high) <= 0) {
 			sourceSets.main.java.srcDir "${dir}/java"
-			sourceSets.main.resources.srcDir "${dir}/resources"
+			// Version folders come first so their files win over the shared ones.
+			sourceSets.main.resources.srcDirs = [file("${dir}/resources")] + sourceSets.main.resources.srcDirs
 		}
 	}
 }
 
 // The game tests (shared by both loaders) are only compiled in with -Pgametest, so they never ship.
 if (project.hasProperty('gametest')) {
-	sourceSets.main.java.srcDir rootProject.file('../loader-tests/java')
-	sourceSets.main.java.srcDir 'src/gametest/java'
+	sourceSets.main.java.srcDir rootProject.file(legacy ? '../loader-tests/java-1.21' : '../loader-tests/java')
+	sourceSets.main.java.srcDir(legacy ? 'src-1.21/gametest/java' : 'src/gametest/java')
 	sourceSets.main.resources.srcDir rootProject.file('../loader-tests/resources')
 }
 
@@ -101,5 +111,5 @@ jar {
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
-	options.release = 25
+	options.release = javaVersion
 }

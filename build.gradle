@@ -1,10 +1,13 @@
 // Fabric build of Ditto Block. Builds one Minecraft version at a time:
-//   ./gradlew build              (26.4, set by mc= in gradle.properties)
-//   ./gradlew build -Pmc=26.1    (or 26.2, 26.3)
+//   ./gradlew build                (26.4, set by mc= in gradle.properties)
+//   ./gradlew build -Pmc=26.1      (or 26.2, 26.3)
+//   ./gradlew build -Pmc=1.21.8    (or 1.21.5, 1.21.10, 1.21.11)
 // The jar ends up in build/libs/. The NeoForge and Forge builds live in neoforge/ and forge/.
 
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	// Minecraft 26.1 and later ship with readable names; older versions need Loom's remapping plugin.
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 	id 'maven-publish'
 }
 
@@ -13,11 +16,6 @@ def minecraftVersion = project.property("minecraft_version.${mc}")
 def fabricApiVersion = project.property("fabric_api_version.${mc}")
 def minecraftRange = project.property("minecraft_range.${mc}")
 
-version = "${project.version}+${minecraftVersion}"
-base.archivesName = 'ditto-block-fabric'
-
-// Code that only applies to some Minecraft versions lives in folders named after them, each with
-// main/, client/ and gametest/ inside: src/mc26.4 is used only for 26.4, src/mc26.1-26.3 for 26.1 to 26.3.
 def versionParts = { String v -> v.tokenize('.').collect { it as int } }
 def compareVersions = { String a, String b ->
 	def x = versionParts(a), y = versionParts(b)
@@ -27,7 +25,20 @@ def compareVersions = { String a, String b ->
 	}
 	return 0
 }
-def versionFolders = file('src').listFiles().findAll { dir ->
+
+// Minecraft 1.21.x: scrambled names (remapped to Mojang's), Java 21, and its own code in src-1.21/.
+def legacy = compareVersions(mc, '26.1') < 0
+def javaVersion = legacy ? 21 : 25
+apply plugin: legacy ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = "${project.version}+${minecraftVersion}"
+base.archivesName = 'ditto-block-fabric'
+
+// Code that only applies to some Minecraft versions lives in folders named after them, each with
+// main/, client/ and gametest/ inside: src/mc26.4 is used only for 26.4, src/mc26.1-26.3 for 26.1 to 26.3.
+// 1.21.x uses src-1.21/ the same way. Textures, sounds and data always come from src/main/resources.
+def codeRoot = file(legacy ? 'src-1.21' : 'src')
+def versionFolders = codeRoot.listFiles().findAll { dir ->
 	def match = dir.name =~ /^mc([0-9.]+)(?:-([0-9.]+))?$/
 	if (!dir.isDirectory() || !match.matches()) return false
 	def low = match.group(1)
@@ -35,10 +46,19 @@ def versionFolders = file('src').listFiles().findAll { dir ->
 	return compareVersions(mc, low) >= 0 && compareVersions(mc, high) <= 0
 }
 sourceSets.configureEach { sourceSet ->
+	if (legacy) {
+		sourceSet.java.srcDirs = ["src-1.21/${sourceSet.name}/java"]
+		sourceSet.resources.srcDirs = ["src-1.21/${sourceSet.name}/resources", "src/${sourceSet.name}/resources"]
+	}
 	versionFolders.each { dir ->
 		sourceSet.java.srcDir "${dir}/${sourceSet.name}/java"
-		sourceSet.resources.srcDir "${dir}/${sourceSet.name}/resources"
+		sourceSet.resources.srcDirs = [file("${dir}/${sourceSet.name}/resources")] + sourceSet.resources.srcDirs
 	}
+}
+
+tasks.withType(ProcessResources).configureEach {
+	// Version folders' files win over the shared ones.
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 repositories {
@@ -74,14 +94,19 @@ fabricApi {
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${minecraftVersion}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+	if (legacy) {
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+	} else {
+		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+	}
 }
 
 processResources {
-	def props = [version: project.version, minecraft_range: minecraftRange]
+	def props = [version: project.version, minecraft_range: minecraftRange, java: javaVersion]
 	inputs.properties props
 
 	filesMatching("fabric.mod.json") {
@@ -90,17 +115,20 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = javaVersion
 }
 
 java {
+	// 1.21.x is compiled for and run on Java 21, the version it was made for.
+	toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
 	// if it is present.
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.toVersion(javaVersion)
+	targetCompatibility = JavaVersion.toVersion(javaVersion)
 }
 
 jar {

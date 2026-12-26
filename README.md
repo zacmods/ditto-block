@@ -1,4 +1,4 @@
-# Ditto Block (Minecraft Java 26.1 to 26.4: Fabric, NeoForge and Forge)
+# Ditto Block (Minecraft Java 1.21.5 to 26.4: Fabric, NeoForge and Forge)
 
 A clear, aqua-tinted acrylic block that turns into whatever block you place it against.
 
@@ -77,19 +77,34 @@ format) is `data/dittoblock/block_sound_set/plastic.json`. They were generated f
 - Connected-texture mods should work through Fabric's block appearance API, but this hasn't been tested yet.
 
 ## Versions
-The mod is built for Fabric, NeoForge and Forge, for Minecraft 26.1, 26.2, 26.3 and 26.4. Each loader and
-Minecraft version needs its own jar:
+The mod is built for Fabric, NeoForge and Forge, for Minecraft 1.21.5 to 1.21.11 and 26.1 to 26.4. Each
+loader and Minecraft version needs its own jar:
 
 | Jar | Loader | Runs on |
 |---|---|---|
+| `ditto-block-fabric-1.0.0+1.21.5.jar` | Fabric | Minecraft 1.21.5 |
+| `ditto-block-fabric-1.0.0+1.21.8.jar` | Fabric | Minecraft 1.21.6, 1.21.7, 1.21.8 |
+| `ditto-block-fabric-1.0.0+1.21.10.jar` | Fabric | Minecraft 1.21.9, 1.21.10 |
+| `ditto-block-fabric-1.0.0+1.21.11.jar` | Fabric | Minecraft 1.21.11 |
 | `ditto-block-fabric-1.0.0+26.1.2.jar` | Fabric | Minecraft 26.1, 26.1.1, 26.1.2 |
 | `ditto-block-fabric-1.0.0+26.2.jar` | Fabric | Minecraft 26.2 |
 | `ditto-block-fabric-1.0.0+26.3.jar` | Fabric | Minecraft 26.3 |
 | `ditto-block-fabric-1.0.0+26.4.jar` | Fabric | Minecraft 26.4, 26.4.1 |
+| `ditto-block-neoforge-1.0.0+1.21.5.jar` | NeoForge | Minecraft 1.21.5 |
+| `ditto-block-neoforge-1.0.0+1.21.8.jar` | NeoForge | Minecraft 1.21.6, 1.21.7, 1.21.8 |
+| `ditto-block-neoforge-1.0.0+1.21.10.jar` | NeoForge | Minecraft 1.21.9, 1.21.10 |
+| `ditto-block-neoforge-1.0.0+1.21.11.jar` | NeoForge | Minecraft 1.21.11 |
 | `ditto-block-neoforge-1.0.0+26.1.2.jar` | NeoForge | Minecraft 26.1, 26.1.1, 26.1.2 |
 | `ditto-block-neoforge-1.0.0+26.2.jar` | NeoForge | Minecraft 26.2 |
 | `ditto-block-neoforge-1.0.0+26.3.jar` | NeoForge | Minecraft 26.3 |
 | `ditto-block-neoforge-1.0.0+26.4.1.jar` | NeoForge | Minecraft 26.4, 26.4.1 |
+| `ditto-block-forge-1.0.0+1.21.5.jar` | Forge 55 | Minecraft 1.21.5 |
+| `ditto-block-forge-1.0.0+1.21.6.jar` | Forge 56 | Minecraft 1.21.6 |
+| `ditto-block-forge-1.0.0+1.21.7.jar` | Forge 57 | Minecraft 1.21.7 |
+| `ditto-block-forge-1.0.0+1.21.8.jar` | Forge 58 | Minecraft 1.21.8 |
+| `ditto-block-forge-1.0.0+1.21.9.jar` | Forge 59 | Minecraft 1.21.9 |
+| `ditto-block-forge-1.0.0+1.21.10.jar` | Forge 60 | Minecraft 1.21.10 |
+| `ditto-block-forge-1.0.0+1.21.11.jar` | Forge 61 | Minecraft 1.21.11 |
 | `ditto-block-forge-1.0.0+26.1.2.jar` | Forge 64 | Minecraft 26.1.2 |
 | `ditto-block-forge-1.0.0+26.2.jar` | Forge 65 | Minecraft 26.2 |
 | `ditto-block-forge-1.0.0+26.3.jar` | Forge 66 | Minecraft 26.3 |
@@ -103,8 +118,11 @@ Everything above works the same on all three loaders, with these differences:
   *Known limits* doesn't show there.
 - **Forge:** Forge has no way for one block to report another block's look, so connected-texture mods see a
   copy as a Ditto Block.
-- **26.1 to 26.3:** block sounds aren't data files yet in these versions, so the plastic sounds are set in
+- **1.21.5 to 26.3:** block sounds aren't data files yet in these versions, so the plastic sounds are set in
   code instead of `data/dittoblock/block_sound_set/plastic.json`. They sound the same.
+- **1.21.x:** needs Java 21, like Minecraft 1.21 itself. NeoForge only finished 1.21.5, 1.21.8, 1.21.10 and
+  1.21.11 (its 1.21.6, 1.21.7 and 1.21.9 builds stayed in beta), so the NeoForge 1.21.8 and 1.21.10 jars
+  also cover the versions before them.
 
 ## Renamed from Mimic Block
 This mod used to be called Mimic Block (`mimicblock:mimic_block`). The old block and item IDs are mapped to
@@ -113,35 +131,37 @@ disguises. Datapacks that add to the old `mimicblock:cannot_copy` or `mimicblock
 use `dittoblock:` instead.
 
 ## Building
-Requires JDK 25.
+Requires JDK 25 (Gradle downloads JDK 21 by itself for the 1.21.x builds).
 
 The Fabric build lives in the repository root and builds one Minecraft version at a time:
 
-    ./gradlew build              (26.4)
-    ./gradlew build -Pmc=26.1    (or 26.2, 26.3)
+    ./gradlew build                (26.4)
+    ./gradlew build -Pmc=26.1      (or 26.2, 26.3)
+    ./gradlew build -Pmc=1.21.8    (or 1.21.5, 1.21.10, 1.21.11)
 
 The jar ends up in `build/libs/`. Code that differs between Minecraft versions lives in folders named after
-them, such as `src/mc26.4` or `src/mc26.1-26.3`, each with `main/`, `client/` and `gametest/` inside. The
-Minecraft and Fabric API versions for each one are in `gradle.properties`.
+them, such as `src/mc26.4` or `src/mc26.1-26.3`, each with `main/`, `client/` and `gametest/` inside.
+Minecraft 1.21.x changed too much to share that code, so it has its own folder, `src-1.21`, laid out the same
+way. The Minecraft and Fabric API versions for each one are in `gradle.properties`.
 
-Every push also builds all four Fabric versions on GitHub Actions. Download the jars from the run's
-`ditto-block-fabric-26.x` artifacts. The `build` jobs run the server game tests (copying, sneak-placing,
+Every push also builds all eight Fabric versions on GitHub Actions. Download the jars from the run's
+`ditto-block-fabric-<version>` artifacts. The `build` jobs run the server game tests (copying, sneak-placing,
 refused blocks, light, drops). The `client_game_test` jobs start the real game on a virtual screen and take
 screenshots like the one above: 26.4's go to the `ci-screenshots` branch, the others to
-`ci-screenshots-26.1`, `ci-screenshots-26.2` and `ci-screenshots-26.3`.
+`ci-screenshots-<version>`, such as `ci-screenshots-1.21.8`.
 
 ### NeoForge and Forge
 Each loader has its own folder (`neoforge/`, `forge/`) and builds one Minecraft version at a time:
 
     ./gradlew -p neoforge build -Pmc=26.3
-    ./gradlew -p forge build -Pmc=26.1
+    ./gradlew -p forge build -Pmc=1.21.7
 
 The jar ends up in `neoforge/build/libs/` or `forge/build/libs/`. Textures, sounds, recipes, tags and loot
 tables come from `src/main/resources`, shared with the Fabric build. Code that differs between Minecraft
-versions lives in folders named after them, such as `neoforge/src/mc26.4` or `neoforge/src/mc26.1-26.3`.
-The version numbers of NeoForge and Forge for each Minecraft version are in each folder's
+versions lives in folders named after them, such as `neoforge/src/mc26.4` or `neoforge/src/mc26.1-26.3`,
+and 1.21.x has its own folder in each, such as `neoforge/src-1.21`. The version numbers of NeoForge and Forge for each Minecraft version are in each folder's
 `gradle.properties`.
 
-On GitHub Actions the **neoforge and forge** workflow builds all eight jars (download them from the run's
-`ditto-block-neoforge-26.x` and `ditto-block-forge-26.x` artifacts), runs the server game tests in
+On GitHub Actions the **neoforge and forge** workflow builds all nineteen jars (download them from the run's
+`ditto-block-neoforge-<version>` and `ditto-block-forge-<version>` artifacts), runs the server game tests in
 `loader-tests/` on each one, and starts each client on a virtual screen to check the Ditto Block model loads.
